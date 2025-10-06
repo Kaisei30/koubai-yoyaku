@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>購買予約サイト</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #e0f7fa;  /* 背景色 */
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #00796b; /* 見出し色 */
+    }
+
+    label {
+      display: block;
+      margin: 10px 0;
+    }
+
+    button {
+      background-color: #ff5722;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #e64a19;
+    }
+  </style>
+</head>
+<body>
+  <h1>購買予約フォーム</h1>
+
+  <form id="orderForm">
+    <label>名前：<input type="text" id="name" required></label>
+    <label>学籍番号：<input type="text" id="studentId" required></label>
+
+    <h2>商品一覧</h2>
+    <label><input type="checkbox" name="item" value="パン"> パン</label>
+    <label><input type="checkbox" name="item" value="おにぎり"> おにぎり</label>
+    <label><input type="checkbox" name="item" value="ジュース"> ジュース</label>
+
+    <button type="submit">予約する</button>
+  </form>
+
+  <script>
+    // JS は body の最後に置くことで DOM 読み込みを待たずに操作できる
+    console.log("JS が動作しています");
+
+    const GAS_URL = "https://script.google.com/a/macros/mito-th.ibk.ed.jp/s/AKfycbwX-tCe7kdgd47mPXdfnC_UMRLFs8AIopwvA-CHOXAQjclrpKPcRsGwQqxg0DUQAu3Q/exec";
+
+    const form = document.getElementById("orderForm");
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const studentId = document.getElementById("studentId").value;
+
+      // チェックされた商品だけ取得
+      const items = Array.from(document.querySelectorAll('input[name="item"]:checked'))
+                         .map(el => el.value)
+                         .join(", ");
+
+      const data = { name, studentId, items };
+
+      console.log("送信データ:", data);
+
+      fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" }
+      })
+      .then(res => res.text())
+      .then(txt => alert("サーバーからの返事: " + txt))
+      .catch(err => alert("通信エラー: " + err));
+    });
+  </script>
+</body>
+</html>
+
